@@ -37,9 +37,10 @@ print(temp_data)
 
 df = pd.DataFrame(temp_data)
 
+
 # using matplotlib plot the 3 data sets: (tempmin,temp,tempmax) as line graphs
 
-df.plot()
+df.plot(df['tempmin'],['df.temp'],['df.tempmax'])
 
 plt.show()
 
