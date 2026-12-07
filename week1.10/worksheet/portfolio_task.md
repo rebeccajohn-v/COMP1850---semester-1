@@ -72,7 +72,7 @@ Show **the longest trip first**.
 
 4. Busy stations in November
 
-For every station where more than 5 trips started in November 2026, show:
+For every station where more than 5 trips started in November 2026, show
 
 1. the station's name
 2. the number of trips that started there in November 2026
