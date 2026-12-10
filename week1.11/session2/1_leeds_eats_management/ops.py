@@ -96,9 +96,10 @@ def assign_driver(conn):
     """
 
     try:
-        update = conn.execute(query, (up_driver_id, up_order_id))
+        conn.execute(query, (up_driver_id, up_order_id))
         conn.commit()
-        print("committed. the change is saved.")
+        print("Committed. the change is saved.")
+        
     except sqlite3.IntegrityError as error:
             conn.rollback()
             print(f"The database refused it: {error}")
