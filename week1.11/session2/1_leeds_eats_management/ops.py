@@ -5,6 +5,7 @@ Main tables: orders, restaurants, drivers, menu_items.
 
 # You can use this in the form: ask_int("Please enter the customer id: ") and it will gather the user input safely for you
 from db import ask_int
+import sqlite3
 
 
 def restaurants_with_no_orders(conn):
@@ -38,7 +39,23 @@ def busiest_restaurants(conn):
 
     Shows each restaurant's name and number of orders, busiest first.
     """
-    print("Not written yet.")
+    query = """
+            SELECT r.name, COUNT(o.order_id) AS no_of_orders
+            FROM restaurants r JOIN orders o 
+            ON r.restaurant_id = o.restaurant_id
+            GROUP BY r.name
+            ORDER BY no_of_orders DESC
+            LIMIT 5;
+    """
+
+    rows = conn.execute(query).fetchall()
+
+    if not rows:
+        print("None of the restaurants have orders.")
+
+    print(f"{len(rows)} restaurant(s) with most orders:")
+    for name, no_of_orders in rows:
+        print(f" {name} {no_of_orders}")
 
 
 def orders_waiting_for_a_driver(conn):
@@ -47,7 +64,21 @@ def orders_waiting_for_a_driver(conn):
     Shows the order ID, the restaurant's name and the order time, oldest
     first, so the longest-waiting orders are at the top.
     """
-    print("Not written yet.")
+    query = """
+            SELECT o.order_id, r.name, o.order_time 
+            FROM orders o LEFT JOIN restaurants r
+            ON r.restaurant_id = o.restaurant_id 
+            WHERE driver_id IS NULL 
+            ORDER BY o.order_time;
+    """
+    rows = conn.execute(query).fetchall()
+    
+    if not rows:
+            print("All the orders have drivers.")
+    
+    print(f"{len(rows)} orders with no drivers:")
+    for order_id, name, order_time in rows:
+            print(f" {order_id:>4} {name} {order_time}")
 
 
 def assign_driver(conn):
@@ -57,8 +88,23 @@ def assign_driver(conn):
     change. Confirms it worked. If the order or driver doesn't exist, tells
     the user instead of crashing.
     """
-    print("Not written yet.")
+    up_order_id = ask_int("Enter order id: ")
+    up_driver_id = ask_int("Enter driver_id: ")
 
+    query = """
+            UPDATE orders SET driver_id = ? WHERE order_id = ?;  
+    """
+
+    try:
+        update = conn.execute(query, (up_driver_id, up_order_id))
+        conn.commit()
+        print("committed. the change is saved.")
+    except sqlite3.IntegrityError as error:
+            conn.rollback()
+            print(f"The database refused it: {error}")
+    
+
+    
 
 def mark_delivered(conn):
     """Set an order's status to delivered.
