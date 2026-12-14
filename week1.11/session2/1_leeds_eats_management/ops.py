@@ -92,19 +92,24 @@ def assign_driver(conn):
     up_driver_id = ask_int("Enter driver_id: ")
 
     query = """
-            UPDATE orders SET driver_id = ? WHERE order_id = ?;  
+           UPDATE orders SET driver_id = ? WHERE order_id = ?;  
     """
-
-    try:
-        conn.execute(query, (up_driver_id, up_order_id))
-        conn.commit()
-        print("Committed. the change is saved.")
-        
-    except sqlite3.IntegrityError as error:
-            conn.rollback()
-            print(f"The database refused it: {error}")
     
+   
+    try:
+        cur = conn.execute(query, (up_driver_id, up_order_id))
+        if cur.rowcount == 0:
+             print(f"Order id {up_order_id} does not exist. No changes made.")
+        else:
+            conn.commit()
+            print("Committed. the change is saved.")
 
+    
+    except sqlite3.IntegrityError:
+        conn.rollback()
+        print(f"Driver id {up_driver_id} does not exist. ")
+
+        
     
 
 def mark_delivered(conn):
@@ -113,7 +118,21 @@ def mark_delivered(conn):
     Asks for an order ID, updates it and saves the change. If no order has
     that ID, tells the user nothing was changed.
     """
-    print("Not written yet.")
+    up_order_id = ask_int("Enter order id: ")
+
+    query = '''
+            UPDATE orders SET status = 'delivered' 
+            WHERE order_id = ?;
+    '''
+
+    cur = conn.execute(query,(up_order_id,))
+    
+    if cur.rowcount == 0:
+                 print(f"Order id {up_order_id} does not exist. No changes made.")
+    else:
+            conn.commit()
+            print("Committed. the change is saved.")
+
 
 
 def add_menu_item(conn):

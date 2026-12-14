@@ -21,5 +21,8 @@
 PRAGMA foreign_keys = ON;
 
 -- Write your own below, test them out, then put them in your python!
-
-UPPDATE orders SET order_id 
+BEGIN;
+SELECT order_id, driver_id FROM orders WHERE order_id = 10;
+UPDATE orders SET driver_id = 7 WHERE order_id = 1001;
+SELECT order_id, driver_id FROM orders WHERE order_id = 1001;
+ROLLBACK;
